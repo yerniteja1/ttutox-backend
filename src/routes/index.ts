@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { pingRoutes } from '../../ping/ping.route';
 import { authRoutes } from '../modules/auth/auth.route';
 import { institutionRoutes } from '../modules/institution/institution.route';
+import { userRoutes } from '../modules/user/user.route';
 
 export async function registerRoutes(fastify: FastifyInstance) {
   // Health check routes (public)
@@ -13,6 +14,6 @@ export async function registerRoutes(fastify: FastifyInstance) {
   // Institution routes
   await fastify.register(institutionRoutes, { prefix: '/api/institutions' });
   
-  // User routes will be registered here
-  // await fastify.register(userRoutes, { prefix: '/api/users' });
+  // User management routes (admin only)
+  await fastify.register(userRoutes, { prefix: '/api/users' });
 }
