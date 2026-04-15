@@ -3,6 +3,7 @@ import { ENV } from './config/env';
 import corsPlugin from './plugins/cors.plugin';
 import jwtPlugin from './plugins/jwt.plugin';
 import dbPlugin from './plugins/db.plugin';
+import swaggerPlugin from './plugins/swagger.plugin';
 import { registerRoutes } from './routes';
 
 async function buildApp() {
@@ -16,12 +17,17 @@ async function buildApp() {
   await fastify.register(corsPlugin);
   await fastify.register(jwtPlugin);
   await fastify.register(dbPlugin);
+  
+  // Register Swagger in development only
+  if (ENV.NODE_ENV === 'development') {
+    await fastify.register(swaggerPlugin);
+  }
 
   // Register routes
   await registerRoutes(fastify);
 
   // Global error handler
-  fastify.setErrorHandler((error :any, _request, reply) => {
+  fastify.setErrorHandler((error, _request, reply) => {
     fastify.log.error(error);
 
     const statusCode = error.statusCode || 500;
@@ -44,8 +50,11 @@ async function start() {
     
     await app.listen({ port: ENV.PORT, host: '0.0.0.0' });
     
-    console.log(`Server running at http://localhost:${ENV.PORT}`);
-    console.log(`Environment: ${ENV.NODE_ENV}`);
+    console.log(`🚀 Server running at http://localhost:${ENV.PORT}`);
+    console.log(`📚 Environment: ${ENV.NODE_ENV}`);
+    if (ENV.NODE_ENV === 'development') {
+      console.log(`📖 API Documentation: http://localhost:${ENV.PORT}/docs`);
+    }
   } catch (err) {
     console.error('Failed to start server:', err);
     process.exit(1);
