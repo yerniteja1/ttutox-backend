@@ -22,7 +22,15 @@ async function buildApp() {
           url: request.url,
           hostname: request.hostname,
           remoteAddress: request.ip,
-          remotePort: request.socket.remotePort,
+          remotePort: request.socket?.remotePort, // Add optional chaining
+        }),
+        res: (reply) => ({
+          statusCode: reply.statusCode,
+        }),
+        err: (error) => ({
+          type: error.constructor?.name,
+          message: error.message,
+          stack: error.stack,
         }),
       },
     },
@@ -58,7 +66,6 @@ async function buildApp() {
   // Graceful shutdown
   fastify.addHook('onClose', async (instance) => {
     instance.log.info('Server is shutting down...');
-    // Close database connections if needed
   });
 
   // Register routes
@@ -74,6 +81,17 @@ async function buildApp() {
     });
   });
 
+  // Root route
+  fastify.get('/', async () => {
+    return {
+      success: true,
+      message: 'Tutox Backend API',
+      version: '1.0.0',
+      documentation: ENV.NODE_ENV === 'development' ? '/docs' : undefined,
+      timestamp: new Date().toISOString(),
+    };
+  });
+
   return fastify;
 }
 
@@ -81,13 +99,7 @@ async function start() {
   try {
     const app = await buildApp();
     
-    await app.listen({ port: ENV.PORT, host: '0.0.0.0' });
-    
-    console.log(`🚀 Server running at http://localhost:${ENV.PORT}`);
-    console.log(`📚 Environment: ${ENV.NODE_ENV}`);
-    if (ENV.NODE_ENV === 'development') {
-      console.log(`📖 API Documentation: http://localhost:${ENV.PORT}/docs`);
-    }
+    await app.listen({ port: ENV.PORT, host: '0.0.0.0' });                                                
   } catch (err) {
     console.error('Failed to start server:', err);
     process.exit(1);
